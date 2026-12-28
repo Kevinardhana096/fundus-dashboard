@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style></style>
+<body>
+<script>
+// Streamlit component protocol. Only the parent frame can issue render events.
+const parentOrigin = document.referrer ? new URL(document.referrer).origin : '*';
+const send = (type, args) => parent.postMessage(
+  {isStreamlitMessage:true, type:'streamlit:'+type, ...args}, parentOrigin);
+let pending, state, initialized = false, queue = Promise.resolve();
+function request(route, options) {
+  return new Promise((resolve, reject) => {
+    const id = crypto.randomUUID();
+    const timer = setTimeout(() => {
+      pending = null;
+      reject(Error("Waktu pemrosesan habis. Coba kembali."));
+    }, 300000);
+    pending = {id, finish(data) {
+      clearTimeout(timer);
+      pending = null;
+      if (data.error) reject(Error(data.error));
+      else if (data.jpeg) resolve(new Response(Uint8Array.from(atob(data.jpeg), c=>c.charCodeAt(0)),
+                                               {headers:{"Content-Type":"image/jpeg"}}));
+      else resolve(Response.json(data));
+    }};
+    send('setComponentValue', {dataType:'json',value:{id,route,payload:JSON.parse(options?.body || '{}')}});
+  });
+}
+function transport(route, options) {
+  if (route === '/status') return Promise.resolve(Response.json(state));
+  // Streamlit widgets hold one value at a time, including both example requests.
+  const job = queue.then(()=>request(route, options));
+  queue = job.catch(()=>{});
+  return job;
+}
+function resize() {
+  send('setFrameHeight',{height:Math.ceil(document.body.getBoundingClientRect().height)+36});
+}
+window.addEventListener('message', event => {
+  if (event.source !== parent || (parentOrigin !== '*' && event.origin !== parentOrigin)
+      || event.data?.type !== 'streamlit:render') return;
+  const args = event.data.args;
+  state = args.status;
+  if (!initialized) {
+    initialized = true;
+    document.querySelector('style').textContent = args.css;
+    document.body.innerHTML = args.markup;
+    const script = document.createElement('script');
+    script.textContent = '(function(fetch){\n' + args.script + '\n})(transport);';
+    document.body.appendChild(script);
+    new ResizeObserver(resize).observe(document.body);
+    resize();
+  }
+  if (pending && pending.id === args.reply?.id) pending.finish(args.reply.data);
+});
+send('componentReady',{apiVersion:1});
+</script>
+</body></html>

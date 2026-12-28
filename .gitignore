@@ -46,3 +46,6 @@ qa_odir/
 *.key
 *.pem
 *.ipynb
+secrets.toml
+.huggingface/
+.cache/

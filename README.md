@@ -2,6 +2,10 @@
 
 Prototipe penelitian lokal untuk meninjau prediksi model A4 pada pasangan citra fundus. Dasbor menampilkan delapan kategori, probabilitas pasien, bobot dan probabilitas cabang kiri, kanan, dan bilateral, serta peta LayerCAM per mata. Hasil ini belum divalidasi untuk diagnosis klinis.
 
+## Versi Streamlit
+
+Lihat [petunjuk aplikasi Streamlit dan bobot privat](streamlit_app/README.md) serta [hasil uji lokal](streamlit_app/HASIL_UJI.md). Gunakan streamlit_app/app.py untuk Streamlit Community Cloud.
+
 ## Menjalankan di Windows
 
 Gunakan Python 3.11 atau 3.12 dan PowerShell di direktori repositori.
