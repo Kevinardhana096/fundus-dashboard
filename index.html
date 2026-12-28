@@ -1,0 +1,39 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundus · Analisis bilateral</title><link rel="stylesheet" href="/style.css">
+<header><div><strong><svg viewBox="0 0 46 46" width="39" aria-hidden="true"><rect width="46" height="46" rx="14" fill="#086963"/><path d="M6 23Q23 2 40 23Q23 44 6 23Z" fill="none" stroke="white" stroke-width="2.5"/><circle cx="23" cy="23" r="7" fill="#98efcb"/><circle cx="25" cy="21" r="3" fill="#086963"/></svg>Fundus</strong><span>Universitas Hasanuddin</span><button id="info">ⓘ &nbsp; Informasi model</button></div></header>
+<main>
+<div class="line intro"><div><h1>Analisis citra fundus</h1><p>Gunakan citra mata kiri dan kanan dari pasien yang sama.</p></div><button id="reset">↺ &nbsp; Atur ulang</button></div>
+<div class="grid">
+<section><div class="line"><h2>Pasangan citra</h2><button id="example" hidden>Gunakan contoh</button></div>
+<div class="pair" id="uploads"></div>
+<div class="note">JPG atau PNG · Maksimal 10 MB per citra</div>
+<aside id="review" hidden><b>Periksa kedua pratinjau</b>Pastikan citra memperlihatkan retina, bukan bagian depan mata. Periksa sisi mata, kesesuaian pasien, dan kejernihan citra secara manual.</aside>
+<button id="predict" disabled>Jalankan prediksi &nbsp; →</button>
+<div id="message" role="status"></div></section>
+<section><div class="line"><h2>Hasil klasifikasi</h2><small>Ambang 50%</small></div>
+<div id="conflict" role="alert" hidden><b>Konflik prediksi</b><span></span> Tinjau kembali kedua citra dan semua skor sebelum menafsirkan hasil.</div>
+<table><thead><tr><th>Kategori</th><th>Probabilitas</th><th>Keputusan</th></tr></thead><tbody></tbody></table></section>
+</div>
+<section id="branches">
+<div class="line"><h2>Analisis Bobot Cabang</h2>
+<select id="fold" aria-label="Sumber bobot dan probabilitas" disabled>
+<option value="mean">Rerata 5 checkpoint</option>
+</select></div>
+<p id="branchHint">Jalankan prediksi untuk melihat bobot dan probabilitas ketiga cabang per kategori.</p>
+<div id="branchData" hidden>
+<div class="branchRow branchHead"><div>Kategori</div><div>Komposisi bobot</div><div>Kiri</div><div>Kanan</div><div>Bilateral</div><div>Pasien</div></div>
+<div id="branchRows"></div>
+<details><summary>Cara membaca hasil</summary>
+<p>Setiap kolom cabang menampilkan bobot di atas dan probabilitas di bawah. Jumlah bobot per kategori adalah 100% sebelum pembulatan. Kedua cabang mata menerima informasi dari mata pasangannya melalui <i style="display:inline;background:none">cross-attention</i>.</p>
+<p>Setiap model menjumlahkan logit cabang sesuai bobotnya, lalu menerapkan sigmoid. Kolom pasien menampilkan probabilitas hasil penggabungan. Pada tampilan rerata, setiap nilai dirata-ratakan secara terpisah dari lima model.</p>
+</details></div></section>
+<section class="cam"><div class="line"><div><h2>Visualisasi LayerCAM</h2><p id="hint">Pilih kategori setelah prediksi untuk melihat peta aktivasi kedua mata.</p></div><select id="label" aria-label="Kategori LayerCAM" disabled><option value="">Pilih kategori</option></select></div>
+<div id="interpret" hidden>
+<div class="scale">Aktivasi rendah <span></span> tinggi</div>
+<p>Warna hangat menunjukkan aktivasi relatif yang lebih tinggi untuk kategori terpilih. Warna dapat tampak terang meskipun probabilitasnya rendah. Skala tiap mata dinormalisasi terpisah sehingga intensitas antarmata tidak dapat dibandingkan langsung.</p>
+</div>
+<div class="pair" id="maps" hidden></div></section>
+<footer>Prototipe penelitian · Hasil klasifikasi berlaku pada tingkat pasien dan memerlukan penelaahan klinis.</footer>
+</main>
+<dialog><button id="close" aria-label="Tutup">×</button><h2>Informasi model</h2><p>Model A4 menggunakan ResNet50, CLAHE, dan cross-attention dua arah. Model menggabungkan prediksi cabang kiri, kanan, dan bilateral dengan bobot adaptif per kategori.</p><p>Probabilitas dirata-ratakan dari lima model. Nilai ≥ 50% menghasilkan keputusan positif. Beberapa kategori dapat positif sekaligus.</p><p id="weights"></p><p>Gambar diproses di komputer ini. LayerCAM menunjukkan area yang berperan dalam prediksi. Intensitas kedua mata dinormalisasi terpisah.</p></dialog>
+<script src="/app.js"></script></html>
